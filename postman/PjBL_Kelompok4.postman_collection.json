@@ -1,0 +1,258 @@
+{
+  "info": {
+    "_postman_id": "09f7018f-96a2-43c5-9078-6d900cb0d39e",
+    "name": "PjBL Kelompok 4 - Presensi dan Nilai",
+    "description": "Pengujian API Pertemuan 13. Jalankan berurutan. Transaksi gagal bergantung pada transaksi berhasil yang dijalankan sebelumnya.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "mahasiswaId",
+      "value": ""
+    },
+    {
+      "key": "testNim",
+      "value": ""
+    },
+    {
+      "key": "testEmail",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/health"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 - API dan database aktif', function () { pm.response.to.have.status(200); });",
+              "pm.test('Status database connected', function () { pm.expect(pm.response.json().database).to.eql('connected'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - GET Daftar Mahasiswa",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/mahasiswa?limit=100&offset=0"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 - daftar mahasiswa tampil', function () { pm.response.to.have.status(200); });",
+              "pm.test('Response memiliki array data', function () { pm.expect(pm.response.json().data).to.be.an('array'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - POST Tambah Mahasiswa Uji",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const suffix = Date.now().toString().slice(-10);",
+              "pm.collectionVariables.set('testNim', 'PJBL' + suffix);",
+              "pm.collectionVariables.set('testEmail', 'pjbl.' + suffix + '@example.test');"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201 - mahasiswa berhasil dibuat', function () { pm.response.to.have.status(201); });",
+              "const data = pm.response.json();",
+              "pm.expect(data.id_mahasiswa).to.be.a('number');",
+              "pm.collectionVariables.set('mahasiswaId', data.id_mahasiswa);",
+              "pm.test('NIM sesuai data uji', function () { pm.expect(data.nim).to.eql(pm.collectionVariables.get('testNim')); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nim\": \"{{testNim}}\",\n  \"nama_lengkap\": \"Mahasiswa Uji PjBL\",\n  \"email\": \"{{testEmail}}\",\n  \"program_studi\": \"Teknik Informatika\",\n  \"angkatan\": 2026,\n  \"status_mahasiswa\": \"Aktif\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/v1/mahasiswa"
+      }
+    },
+    {
+      "name": "04 - GET Detail Mahasiswa Uji",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/mahasiswa/{{mahasiswaId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 - detail mahasiswa ditemukan', function () { pm.response.to.have.status(200); });",
+              "pm.test('ID sesuai mahasiswa yang dibuat', function () { pm.expect(pm.response.json().id_mahasiswa).to.eql(Number(pm.collectionVariables.get('mahasiswaId'))); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - PUT Ubah Mahasiswa Uji",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nim\": \"{{testNim}}\",\n  \"nama_lengkap\": \"Mahasiswa Uji PjBL - Diubah\",\n  \"email\": \"{{testEmail}}\",\n  \"program_studi\": \"Teknik Informatika\",\n  \"angkatan\": 2026,\n  \"status_mahasiswa\": \"Aktif\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/v1/mahasiswa/{{mahasiswaId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 - data berhasil diubah', function () { pm.response.to.have.status(200); });",
+              "pm.test('Nama sudah berubah', function () { pm.expect(pm.response.json().nama_lengkap).to.include('Diubah'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - DELETE Mahasiswa Uji",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/mahasiswa/{{mahasiswaId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 - data uji berhasil dihapus', function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 - POST Transaksi Presensi Berhasil (COMMIT)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"items\": [\n    {\"id_peserta_kelas\": 1, \"status_kehadiran\": \"Hadir\"},\n    {\"id_peserta_kelas\": 2, \"status_kehadiran\": \"Hadir\"}\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/v1/kelas/1/pertemuan/2/presensi/batch"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201 - transaksi berhasil', function () { pm.response.to.have.status(201); });",
+              "pm.test('Dua presensi disimpan', function () { pm.expect(pm.response.json().jumlah).to.eql(2); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 - POST Transaksi Gagal (ROLLBACK)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"items\": [\n    {\"id_peserta_kelas\": 3, \"status_kehadiran\": \"Izin\", \"keterangan\": \"Data uji yang harus di-rollback\"},\n    {\"id_peserta_kelas\": 1, \"status_kehadiran\": \"Hadir\"}\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/v1/kelas/1/pertemuan/2/presensi/batch"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 409 - duplikasi ditolak', function () { pm.response.to.have.status(409); });",
+              "pm.test('Pesan menyatakan seluruh batch dibatalkan', function () { pm.expect(pm.response.json().detail).to.include('seluruh batch dibatalkan'); });",
+              "console.log('Langkah bukti rollback: jalankan query verifikasi pada README untuk memastikan peserta 3 tidak tersimpan pada pertemuan 2.');"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

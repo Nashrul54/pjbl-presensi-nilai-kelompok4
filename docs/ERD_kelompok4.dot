@@ -1,0 +1,95 @@
+digraph ERD {
+  graph [rankdir=TB, bgcolor="white", pad="0.35", nodesep="0.45", ranksep="0.70", splines=ortho, fontname="Arial", labelloc="t", label="ERD SISTEM PRESENSI DAN PENGELOLAAN NILAI MAHASISWA - KELOMPOK 4", fontsize=22];
+  node [shape=plain, fontname="Arial"];
+  edge [fontname="Arial", fontsize=10, color="#526579", penwidth=1.5, arrowsize=0.8];
+
+  mahasiswa [label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" COLOR="#A7B7C8">
+      <TR><TD BGCOLOR="#155578"><FONT COLOR="white"><B>MAHASISWA</B></FONT></TD></TR>
+      <TR><TD ALIGN="LEFT"><B>PK</B> id_mahasiswa</TD></TR>
+      <TR><TD ALIGN="LEFT"><B>UQ</B> nim</TD></TR>
+      <TR><TD ALIGN="LEFT">nama_lengkap</TD></TR>
+      <TR><TD ALIGN="LEFT">email</TD></TR>
+      <TR><TD ALIGN="LEFT">program_studi</TD></TR>
+      <TR><TD ALIGN="LEFT">angkatan, status_mahasiswa</TD></TR>
+    </TABLE>>];
+
+  mata_kuliah [label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" COLOR="#A7B7C8">
+      <TR><TD BGCOLOR="#155578"><FONT COLOR="white"><B>MATA_KULIAH</B></FONT></TD></TR>
+      <TR><TD ALIGN="LEFT"><B>PK</B> id_mk</TD></TR>
+      <TR><TD ALIGN="LEFT"><B>UQ</B> kode_mk</TD></TR>
+      <TR><TD ALIGN="LEFT">nama_mk</TD></TR>
+      <TR><TD ALIGN="LEFT">sks</TD></TR>
+      <TR><TD ALIGN="LEFT">semester_rekomendasi</TD></TR>
+    </TABLE>>];
+
+  kelas [label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" COLOR="#A7B7C8">
+      <TR><TD BGCOLOR="#155578"><FONT COLOR="white"><B>KELAS</B></FONT></TD></TR>
+      <TR><TD ALIGN="LEFT"><B>PK</B> id_kelas</TD></TR>
+      <TR><TD ALIGN="LEFT"><B>FK</B> id_mk</TD></TR>
+      <TR><TD ALIGN="LEFT">kode_kelas</TD></TR>
+      <TR><TD ALIGN="LEFT">semester_akademik</TD></TR>
+      <TR><TD ALIGN="LEFT">tahun_ajaran</TD></TR>
+      <TR><TD ALIGN="LEFT">nama_dosen, kapasitas</TD></TR>
+    </TABLE>>];
+
+  peserta_kelas [label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" COLOR="#A7B7C8">
+      <TR><TD BGCOLOR="#155578"><FONT COLOR="white"><B>PESERTA_KELAS</B></FONT></TD></TR>
+      <TR><TD ALIGN="LEFT"><B>PK</B> id_peserta_kelas</TD></TR>
+      <TR><TD ALIGN="LEFT"><B>FK</B> id_kelas</TD></TR>
+      <TR><TD ALIGN="LEFT"><B>FK</B> id_mahasiswa</TD></TR>
+      <TR><TD ALIGN="LEFT">tanggal_daftar</TD></TR>
+      <TR><TD ALIGN="LEFT">status_peserta</TD></TR>
+      <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="9">UNIQUE (id_kelas, id_mahasiswa)</FONT></TD></TR>
+    </TABLE>>];
+
+  pertemuan [label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" COLOR="#A7B7C8">
+      <TR><TD BGCOLOR="#155578"><FONT COLOR="white"><B>PERTEMUAN</B></FONT></TD></TR>
+      <TR><TD ALIGN="LEFT"><B>PK</B> id_pertemuan</TD></TR>
+      <TR><TD ALIGN="LEFT"><B>FK</B> id_kelas</TD></TR>
+      <TR><TD ALIGN="LEFT">pertemuan_ke</TD></TR>
+      <TR><TD ALIGN="LEFT">tanggal</TD></TR>
+      <TR><TD ALIGN="LEFT">materi</TD></TR>
+    </TABLE>>];
+
+  presensi [label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" COLOR="#A7B7C8">
+      <TR><TD BGCOLOR="#155578"><FONT COLOR="white"><B>PRESENSI</B></FONT></TD></TR>
+      <TR><TD ALIGN="LEFT"><B>PK</B> id_presensi</TD></TR>
+      <TR><TD ALIGN="LEFT"><B>FK</B> id_peserta_kelas</TD></TR>
+      <TR><TD ALIGN="LEFT"><B>FK</B> id_pertemuan</TD></TR>
+      <TR><TD ALIGN="LEFT"><B>FK</B> id_kelas</TD></TR>
+      <TR><TD ALIGN="LEFT">status_kehadiran</TD></TR>
+      <TR><TD ALIGN="LEFT">waktu_input, keterangan</TD></TR>
+    </TABLE>>];
+
+  nilai [label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" COLOR="#A7B7C8">
+      <TR><TD BGCOLOR="#155578"><FONT COLOR="white"><B>NILAI</B></FONT></TD></TR>
+      <TR><TD ALIGN="LEFT"><B>PK</B> id_nilai</TD></TR>
+      <TR><TD ALIGN="LEFT"><B>FK, UQ</B> id_peserta_kelas</TD></TR>
+      <TR><TD ALIGN="LEFT">nilai_tugas</TD></TR>
+      <TR><TD ALIGN="LEFT">nilai_uts</TD></TR>
+      <TR><TD ALIGN="LEFT">nilai_uas</TD></TR>
+      <TR><TD ALIGN="LEFT">nilai_akhir, nilai_huruf</TD></TR>
+    </TABLE>>];
+
+  {rank=same; mahasiswa; mata_kuliah;}
+  {rank=same; peserta_kelas; pertemuan;}
+  {rank=same; presensi; nilai;}
+
+  mahasiswa -> peserta_kelas [label="1 : N", minlen=2];
+  mata_kuliah -> kelas [label="1 : N"];
+  kelas -> peserta_kelas [label="1 : N"];
+  kelas -> pertemuan [label="1 : N"];
+  peserta_kelas -> presensi [label="1 : N"];
+  pertemuan -> presensi [label="1 : N"];
+  peserta_kelas -> nilai [label="1 : 0..1"];
+
+  note [shape=note, style="filled", fillcolor="#FFF7DF", color="#D4B45F", fontname="Arial", fontsize=10, label="Catatan integritas:\nPresensi memakai foreign key gabungan (id_peserta_kelas, id_kelas) dan (id_pertemuan, id_kelas).\nDengan demikian peserta dan pertemuan harus berasal dari kelas yang sama."];
+  presensi -> note [style=dashed, arrowhead=none, color="#B68A2B"];
+}
