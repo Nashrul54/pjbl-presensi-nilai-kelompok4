@@ -78,7 +78,19 @@ Copy-Item .env.example .env
 
 File `.env` sudah dimasukkan ke `.gitignore`. Jangan commit atau mengirim file ini ke repository publik. File `.env.example` hanya berisi placeholder, bukan password asli.
 
-## 6. Menjalankan API
+## 6. Menyiapkan keamanan dashboard
+
+Sebelum menjalankan dashboard pertama kali, siapkan akun admin lokal. Setelah `.env` database terisi, jalankan:
+
+```bat
+python setup_security.py
+```
+
+Masukkan username dan password admin sendiri (minimal 12 karakter). Password tidak ditampilkan saat diketik dan hanya hash `scrypt` yang disimpan ke `.env`. Script juga membuat `SESSION_SECRET` acak. Jangan unggah atau membagikan `.env`.
+
+Dashboard dan endpoint data dilindungi sesi admin. Operasi POST/PUT/DELETE memerlukan token CSRF. Percobaan login dibatasi lima kegagalan per IP dalam 15 menit. Sesi berlaku maksimal empat jam.
+
+## 7. Menjalankan API
 
 Buka terminal di folder repository:
 
@@ -122,7 +134,7 @@ Alamat lokal:
 
 Jika koneksi gagal, periksa service MySQL, port, nama database, dan isi `.env`.
 
-## 7. Endpoint API
+## 8. Endpoint API
 
 Lima endpoint CRUD minimum untuk entitas mahasiswa:
 
@@ -145,9 +157,11 @@ Endpoint tambahan:
 
 Detail request dan response terdapat pada `docs/DAFTAR_ENDPOINT.md`.
 
-## 8. Pengujian Postman
+## 9. Pengujian Postman
 
-Impor `postman/PjBL_Kelompok4.postman_collection.json` ke Postman. Pastikan server FastAPI dan MySQL sudah aktif, kemudian jalankan request pada collection.
+Impor `postman/PjBL_Kelompok4.postman_collection.json` ke Postman. Impor juga `postman/PjBL_Kelompok4_Admin_Local.postman_environment.json`, aktifkan environment tersebut, dan isi `adminPassword` sebagai variable bertipe Secret. Jangan ekspor atau bagikan environment yang sudah berisi password.
+
+Jalankan `00 - Get CSRF Token`, lalu `00b - Login Admin`. Setelah login, collection script menyertakan token CSRF pada request yang mengubah data. Cookie sesi disimpan oleh Postman untuk origin lokal. Gunakan `99 - Logout Admin` untuk mengakhiri sesi.
 
 Collection berisi pengujian:
 
@@ -171,11 +185,11 @@ Hasil yang diharapkan setelah uji gagal adalah `0` untuk peserta 3 pada pertemua
 
 Simpan screenshot Postman yang menunjukkan GET/POST berhasil, transaksi sukses, transaksi gagal (HTTP 409), dan hasil query verifikasi rollback untuk bukti lembar kerja.
 
-## 9. Pengujian SQL transaksi manual
+## 10. Pengujian SQL transaksi manual
 
 File `database/03_uji_transaksi_presensi.sql` memuat contoh COMMIT dan skenario ROLLBACK. Baca instruksi komentar dan jalankan bagian uji gagal per statement: setelah perintah INSERT duplikat menghasilkan error, jalankan `ROLLBACK` secara terpisah.
 
-## 10. Git
+## 11. Git
 
 Dari folder repository:
 
@@ -190,9 +204,40 @@ git push -u origin main
 
 Ganti URL remote dengan repository kelompok yang sebenarnya. Jangan menambahkan `.env`, password, atau data mahasiswa nyata.
 
-## 11. Batasan tahap Pertemuan 13
+## 12. Batasan proyek
 
 - Data awal adalah data dummy.
 - Rumus/bobot nilai akhir belum ditetapkan karena perlu mengikuti ketentuan dosen.
-- Autentikasi dan otorisasi pengguna, evaluasi keamanan lebih lanjut, pengujian interoperabilitas, serta pengukuran performa merupakan pekerjaan tahap evaluasi berikutnya.
-- Screenshot hasil Postman dan bukti eksekusi MySQL harus diambil dari komputer kelompok setelah layanan lokal dijalankan; dokumen ini tidak mengklaim pengujian langsung pada server MySQL kelompok.
+- Autentikasi yang tersedia saat ini adalah satu akun administrator lokal; belum ada manajemen multi-user atau role dosen/mahasiswa.
+- Pembatasan login disimpan di memori satu proses dan akan reset ketika server dimulai ulang.
+- Untuk deployment internet/produksi, diperlukan HTTPS, logging/audit, backup, manajemen role, rate limiting pada reverse proxy, dan pengelolaan secret yang sesuai.
+
+## 13. Dashboard web (tampilan browser)
+
+Proyek menyediakan dashboard web sederhana dengan CSS responsif. Dashboard mengambil data langsung dari REST API yang sama, sehingga data yang ditampilkan berasal dari database MySQL, bukan data contoh yang ditulis statis di halaman.
+
+Setelah MySQL dan FastAPI aktif, jalankan:
+
+```bash
+uvicorn app.main:app --reload
+```
+
+Buka alamat berikut di browser:
+
+- Dashboard: http://127.0.0.1:8000/
+- Dokumentasi API: http://127.0.0.1:8000/docs
+
+Fitur dashboard:
+
+- Login admin, sesi berbatas waktu, logout, dan proteksi CSRF pada operasi perubahan data.
+- Header keamanan browser dan perlindungan akses endpoint data.
+- Ringkasan jumlah mahasiswa, presensi, dan rata-rata nilai.
+- Daftar mahasiswa dengan pencarian.
+- Tambah, ubah, dan hapus data mahasiswa melalui endpoint CRUD.
+- Rekap presensi berdasarkan kelas.
+- Rekap nilai berdasarkan kelas.
+- Indikator status koneksi API dan database.
+
+Dashboard menggunakan endpoint API pada origin yang sama dan file statis di folder `frontend/`. Jangan menjalankan `index.html` dengan klik dua kali; buka melalui FastAPI agar request API bekerja.
+
+**Catatan keamanan:** implementasi login ini ditujukan untuk demonstrasi lokal kelas dan satu administrator. Jalankan pada `127.0.0.1`. Jangan mempublikasikan aplikasi ke internet atau jaringan umum tanpa HTTPS dan hardening deployment lebih lanjut.

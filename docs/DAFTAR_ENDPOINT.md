@@ -14,14 +14,24 @@
 | 4 | PUT | `/api/v1/mahasiswa/{id_mahasiswa}` | Update | Mengubah seluruh data utama mahasiswa. |
 | 5 | DELETE | `/api/v1/mahasiswa/{id_mahasiswa}` | Delete | Menghapus mahasiswa jika belum memiliki relasi data akademik. |
 
-## B. Endpoint proses akademik tambahan
+## B. Endpoint master data dan proses akademik tambahan
 
-| No. | Method | Endpoint | Fungsi |
-|---:|---|---|---|
-| 6 | POST | `/api/v1/kelas/{id_kelas}/pertemuan/{id_pertemuan}/presensi/batch` | Memasukkan presensi satu kelas dalam satu transaksi database. |
-| 7 | GET | `/api/v1/kelas/{id_kelas}/presensi/rekap` | Menampilkan rekap Hadir, Izin, Sakit, dan Alpa. |
-| 8 | GET | `/api/v1/kelas/{id_kelas}/nilai` | Menampilkan nilai peserta dalam satu kelas. |
-| 9 | GET | `/api/v1/health` | Memeriksa status API dan koneksi database. |
+| Method | Endpoint | Fungsi |
+|---|---|---|
+| GET/POST | `/api/v1/mata-kuliah` | Daftar dan tambah mata kuliah. |
+| PUT/DELETE | `/api/v1/mata-kuliah/{id_mk}` | Ubah/hapus mata kuliah; penghapusan ditolak bila masih direferensikan kelas. |
+| GET/POST | `/api/v1/kelas` | Daftar dan buat kelas berdasarkan mata kuliah. |
+| PUT/DELETE | `/api/v1/kelas/{id_kelas}` | Ubah/hapus kelas; penghapusan ditolak bila masih memiliki peserta/pertemuan. |
+| GET/POST | `/api/v1/kelas/{id_kelas}/peserta` | Melihat dan mendaftarkan mahasiswa ke kelas. |
+| PUT | `/api/v1/peserta-kelas/{id_peserta_kelas}/status` | Mengubah status peserta. |
+| GET/POST | `/api/v1/kelas/{id_kelas}/pertemuan` | Melihat dan membuat pertemuan kelas. GET juga menampilkan jumlah catatan presensi. |
+| DELETE | `/api/v1/kelas/{id_kelas}/pertemuan/{id_pertemuan}` | Menghapus pertemuan hanya jika belum memiliki catatan presensi; jika sudah ada presensi, API mengembalikan 409 Conflict. |
+| GET | `/api/v1/kelas/{id_kelas}/pertemuan/{id_pertemuan}/peserta-belum-presensi` | Daftar peserta aktif yang belum memiliki presensi pada pertemuan. |
+| POST | `/api/v1/kelas/{id_kelas}/pertemuan/{id_pertemuan}/presensi/batch` | Memasukkan presensi secara atomik dalam satu transaksi database. |
+| GET | `/api/v1/kelas/{id_kelas}/presensi/rekap` | Menampilkan rekap Hadir, Izin, Sakit, dan Alpa. |
+| GET | `/api/v1/kelas/{id_kelas}/nilai` | Menampilkan peserta aktif beserta nilai yang tersedia. |
+| PUT | `/api/v1/nilai/{id_peserta_kelas}` | Menyimpan atau memperbarui nilai peserta kelas. |
+| GET | `/api/v1/health` | Memeriksa status API dan koneksi database. |
 
 ## C. Skema request utama
 

@@ -21,9 +21,107 @@
     {
       "key": "testEmail",
       "value": ""
+    },
+    {
+      "key": "adminUsername",
+      "value": "admin"
+    },
+    {
+      "key": "csrfToken",
+      "value": ""
     }
   ],
   "item": [
+    {
+      "name": "00 - Get CSRF Token",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/auth/csrf",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "auth",
+            "csrf"
+          ]
+        },
+        "description": "Ambil token CSRF sebelum login. Token disimpan sebagai collection variable csrfToken."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"CSRF token berhasil dibuat\", function () { pm.response.to.have.status(200); });",
+              "const body = pm.response.json();",
+              "pm.collectionVariables.set(\"csrfToken\", body.csrf_token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "00b - Login Admin",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"{{adminUsername}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "auth",
+            "login"
+          ]
+        },
+        "description": "Sebelum mengirim, buat Environment Postman dan simpan adminPassword sebagai variable bertipe Secret. Jalankan Get CSRF Token dahulu. Cookie sesi disimpan oleh Postman."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Login admin berhasil\", function () { pm.response.to.have.status(200); });",
+              "const body = pm.response.json();",
+              "pm.collectionVariables.set(\"csrfToken\", body.csrf_token);",
+              "pm.test(\"Sesi autentikasi aktif\", function () { pm.expect(body.authenticated).to.eql(true); });"
+            ]
+          }
+        }
+      ]
+    },
     {
       "name": "01 - Health Check",
       "request": {
@@ -253,6 +351,58 @@
           }
         }
       ]
+    },
+    {
+      "name": "99 - Logout Admin",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/auth/logout",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "auth",
+            "logout"
+          ]
+        },
+        "description": "Mengakhiri sesi admin. Collection script akan menambahkan token CSRF otomatis."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Logout berhasil\", function () { pm.response.to.have.status(200); });",
+              "pm.collectionVariables.set(\"csrfToken\", \"\");"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const method = pm.request.method.toUpperCase();",
+          "if ([\"POST\", \"PUT\", \"PATCH\", \"DELETE\"].includes(method)) {",
+          "  const csrf = pm.collectionVariables.get(\"csrfToken\");",
+          "  if (csrf) pm.request.headers.upsert({ key: \"X-CSRF-Token\", value: csrf });",
+          "}"
+        ]
+      }
     }
   ]
 }
